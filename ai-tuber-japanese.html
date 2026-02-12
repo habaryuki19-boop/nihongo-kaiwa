@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tuber Japanese - Learn Japanese with AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #FF6B9D;
+      --secondary: #FFA07A;
+      --accent: #FFD700;
+      --bg: #FFF5F7;
+      --card: #FFFFFF;
+      --text: #2D2D2D;
+      --text-light: #666666;
+      --shadow: rgba(255, 107, 157, 0.15);
+      --gradient: linear-gradient(135deg, #FF6B9D 0%, #FFA07A 100%);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .logo {
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: var(--text-light);
+      font-weight: 300;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    .character-section {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .character-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,107,157,0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .character-avatar {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 1.5rem;
+      background: var(--gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      box-shadow: 0 12px 24px var(--shadow);
+      position: relative;
+      z-index: 1;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .character-name {
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .character-role {
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .control-btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .control-btn.primary {
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .control-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px var(--shadow);
+    }
+
+    .control-btn.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--primary);
+    }
+
+    .control-btn.secondary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .control-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .chat-section {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--bg);
+    }
+
+    .level-badge {
+      background: var(--gradient);
+      color: white;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .toggle-btn {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 1rem 1.5rem;
+      border-radius: 16px;
+      animation: slideIn 0.3s ease-out;
+      line-height: 1.6;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--gradient);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: var(--bg);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-japanese {
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .message-translation {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    .correction-box {
+      background: #FFF9E6;
+      border-left: 4px solid var(--accent);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .correction-label {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .chat-input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      border: 2px solid var(--bg);
+      border-radius: 12px;
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      resize: none;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+    }
+
+    .send-btn {
+      padding: 1rem 2rem;
+      background: var(--gradient);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px var(--shadow);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .quick-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .loading {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-light);
+      font-size: 0.9rem;
+      padding: 0.5rem;
+    }
+
+    .loading.active {
+      display: flex;
+    }
+
+    .loading-dots span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: loadingDots 1.4s infinite ease-in-out;
+    }
+
+    .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes loadingDots {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .logo {
+        font-size: 2rem;
+      }
+
+      .character-avatar {
+        width: 150px;
+        height: 150px;
+        font-size: 4rem;
+      }
+
+      .chat-section {
+        height: 500px;
+      }
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #4CAF50;
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1 class="logo">AI Tuber Japanese</h1>
+      <p class="tagline">Learn Japanese through natural conversation</p>
+    </header>
+
+    <div class="main-content">
+      <!-- Character Section -->
+      <div class="character-section">
+        <div class="character-avatar" id="avatar">👩‍🏫</div>
+        <h2 class="character-name">Sakura Sensei</h2>
+        <p class="character-role">Your friendly Japanese tutor</p>
+        
+        <div class="controls">
+          <button class="control-btn primary" onclick="startConversation()">
+            <span class="status-indicator"></span>
+            Start Conversation
+          </button>
+          <button class="control-btn secondary" onclick="changeMode('travel')">
+            ✈️ Travel Mode
+          </button>
+          <button class="control-btn secondary" onclick="changeMode('restaurant')">
+            🍜 Restaurant Mode
+          </button>
+          <button class="control-btn secondary" onclick="changeMode('shopping')">
+            🛍️ Shopping Mode
+          </button>
+          <button class="control-btn secondary" onclick="changeMode('casual')">
+            💬 Casual Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Section -->
+      <div class="chat-section">
+        <div class="chat-header">
+          <div class="level-badge">JLPT N5-N4</div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="furiganaToggle" onclick="toggleFurigana()">
+              ふりがな ON
+            </button>
+            <button class="toggle-btn active" id="translationToggle" onclick="toggleTranslation()">
+              Translation ON
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message ai">
+            <div class="message-japanese">
+              こんにちは！私は桜先生です。一緒に日本語を練習しましょう！
+            </div>
+            <div class="message-translation">
+              Hello! I'm Sakura Sensei. Let's practice Japanese together!
+            </div>
+          </div>
+        </div>
+
+        <div class="loading" id="loading">
+          <span>Sakura sensei is thinking</span>
+          <div class="loading-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="quick-actions">
+            <button class="quick-btn" onclick="requestCorrection()">✏️ Correct me</button>
+            <button class="quick-btn" onclick="requestSimpler()">📝 Simpler version</button>
+            <button class="quick-btn" onclick="requestExample()">💡 Example sentence</button>
+            <button class="quick-btn" onclick="requestPolite()">🙏 Polite form</button>
+          </div>
+          <div class="input-wrapper">
+            <textarea 
+              class="chat-input" 
+              id="messageInput" 
+              placeholder="Type your message in Japanese..."
+              rows="2"
+              onkeypress="handleKeyPress(event)"
+            ></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let conversationHistory = [];
+    let currentMode = 'casual';
+    let showFurigana = true;
+    let showTranslation = true;
+    let lastUserMessage = '';
+
+    // Initialize
+    function startConversation() {
+      addAIMessage(
+        'はじめまして！何について話したいですか？',
+        'Nice to meet you! What would you like to talk about?'
+      );
+    }
+
+    // Mode switching
+    function changeMode(mode) {
+      currentMode = mode;
+      const modeMessages = {
+        travel: {
+          jp: '旅行モードにしました！空港、ホテル、道案内について練習しましょう。',
+          en: 'Switched to Travel Mode! Let\'s practice airport, hotel, and directions.'
+        },
+        restaurant: {
+          jp: 'レストランモードにしました！注文や会話を練習しましょう。',
+          en: 'Switched to Restaurant Mode! Let\'s practice ordering and conversations.'
+        },
+        shopping: {
+          jp: '買い物モードにしました！店での会話を練習しましょう。',
+          en: 'Switched to Shopping Mode! Let\'s practice shop conversations.'
+        },
+        casual: {
+          jp: 'カジュアルモードにしました！自由に話しましょう！',
+          en: 'Switched to Casual Mode! Let\'s talk freely!'
+        }
+      };
+      
+      const msg = modeMessages[mode];
+      addAIMessage(msg.jp, msg.en);
+    }
+
+    // Toggle functions
+    function toggleFurigana() {
+      showFurigana = !showFurigana;
+      const btn = document.getElementById('furiganaToggle');
+      btn.textContent = showFurigana ? 'ふりがな ON' : 'ふりがな OFF';
+      btn.classList.toggle('active');
+    }
+
+    function toggleTranslation() {
+      showTranslation = !showTranslation;
+      const btn = document.getElementById('translationToggle');
+      btn.textContent = showTranslation ? 'Translation ON' : 'Translation OFF';
+      btn.classList.toggle('active');
+      
+      // Update visibility
+      const translations = document.querySelectorAll('.message-translation');
+      translations.forEach(t => {
+        t.style.display = showTranslation ? 'block' : 'none';
+      });
+    }
+
+    // Quick action buttons
+    function requestCorrection() {
+      if (lastUserMessage) {
+        sendMessageToAI('Please correct my last message and explain what was wrong: "' + lastUserMessage + '"', true);
+      }
+    }
+
+    function requestSimpler() {
+      if (lastUserMessage) {
+        sendMessageToAI('Please provide a simpler (N5 level) way to say: "' + lastUserMessage + '"', true);
+      }
+    }
+
+    function requestExample() {
+      sendMessageToAI('Can you give me an example sentence using similar grammar?', true);
+    }
+
+    function requestPolite() {
+      if (lastUserMessage) {
+        sendMessageToAI('How would I say this in polite form (です/ます): "' + lastUserMessage + '"', true);
+      }
+    }
+
+    // Message handling
+    function handleKeyPress(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      lastUserMessage = message;
+      addUserMessage(message);
+      input.value = '';
+      
+      sendMessageToAI(message, false);
+    }
+
+    async function sendMessageToAI(message, isQuickAction) {
+      const loading = document.getElementById('loading');
+      const sendBtn = document.getElementById('sendBtn');
+      
+      loading.classList.add('active');
+      sendBtn.disabled = true;
+
+      try {
+        const systemPrompt = `You are Sakura Sensei, a friendly Japanese teacher helping students learn Japanese at N5-N4 level.
+
+Current mode: ${currentMode}
+
+YOUR ROLE:
+- Respond naturally in Japanese (N5-N4 level)
+- Keep responses simple and conversational
+- Use です/ます form (polite)
+- Provide corrections when asked
+- Give examples and alternatives
+- Be encouraging and positive
+
+RESPONSE FORMAT:
+Always respond in this exact JSON format:
+{
+  "japanese": "Your Japanese response here",
+  "translation": "English translation here",
+  "correction": "If user made mistakes, explain here (optional)",
+  "alternative": "Simpler or alternative way to say it (optional)"
+}
+
+GUIDELINES:
+- Keep Japanese responses short (1-3 sentences)
+- Use common vocabulary
+- Be conversational and natural
+- When correcting, be gentle and explain why
+- In ${currentMode} mode, use relevant vocabulary`;
+
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [
+              ...conversationHistory,
+              {
+                role: 'user',
+                content: isQuickAction ? message : `Student says: "${message}"\n\nRespond naturally in Japanese. If there are mistakes, gently correct them.`
+              }
+            ],
+            system: systemPrompt
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.content && data.content[0]) {
+          let responseText = data.content[0].text;
+          
+          // Try to parse JSON response
+          try {
+            // Clean the response text
+            responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+            const parsed = JSON.parse(responseText);
+            
+            addAIMessage(
+              parsed.japanese,
+              parsed.translation,
+              parsed.correction,
+              parsed.alternative
+            );
+            
+            // Update conversation history
+            conversationHistory.push(
+              { role: 'user', content: message },
+              { role: 'assistant', content: responseText }
+            );
+            
+          } catch (e) {
+            // If JSON parsing fails, use the text as-is
+            addAIMessage(responseText, 'Translation unavailable');
+            conversationHistory.push(
+              { role: 'user', content: message },
+              { role: 'assistant', content: responseText }
+            );
+          }
+        }
+        
+      } catch (error) {
+        console.error('Error:', error);
+        addAIMessage(
+          'すみません、ちょっと分かりませんでした。もう一度お願いします。',
+          'Sorry, I didn\'t quite understand. Could you try again?'
+        );
+      } finally {
+        loading.classList.remove('active');
+        sendBtn.disabled = false;
+      }
+    }
+
+    function addUserMessage(text) {
+      const messagesDiv = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'message user';
+      messageDiv.innerHTML = `<div class="message-japanese">${escapeHtml(text)}</div>`;
+      messagesDiv.appendChild(messageDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function addAIMessage(japanese, translation, correction, alternative) {
+      const messagesDiv = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'message ai';
+      
+      let html = `<div class="message-japanese">${escapeHtml(japanese)}</div>`;
+      
+      if (translation && showTranslation) {
+        html += `<div class="message-translation">${escapeHtml(translation)}</div>`;
+      }
+      
+      if (correction) {
+        html += `
+          <div class="correction-box">
+            <div class="correction-label">✏️ Correction:</div>
+            ${escapeHtml(correction)}
+          </div>
+        `;
+      }
+      
+      if (alternative) {
+        html += `
+          <div class="correction-box">
+            <div class="correction-label">💡 Alternative:</div>
+            ${escapeHtml(alternative)}
+          </div>
+        `;
+      }
+      
+      messageDiv.innerHTML = html;
+      messagesDiv.appendChild(messageDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      // Animate avatar
+      animateAvatar();
+    }
+
+    function animateAvatar() {
+      const avatar = document.getElementById('avatar');
+      avatar.style.transform = 'scale(1.1)';
+      setTimeout(() => {
+        avatar.style.transform = 'scale(1)';
+      }, 300);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
